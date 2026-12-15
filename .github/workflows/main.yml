@@ -31,7 +31,7 @@ jobs:
 
           cp index.html app/src/main/assets/index.html
 
-      - name: Generate Gradle Settings
+      - name: Generate Settings Gradle
         run: |
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -88,13 +88,17 @@ jobs:
               <application
                   android:label="Music Player"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
                   <activity
                       android:name=".MainActivity"
-                      android:exported="true">
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -107,12 +111,20 @@ jobs:
 
           import android.app.Activity;
           import android.os.Bundle;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.webkit.WebView;
-          import android.webkit.WebSettings;
           import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebSettings;
 
           public class MainActivity extends Activity {
-              WebView webView;
+
+              private WebView webView;
+              private ValueCallback<Uri[]> fileCallback;
+
+              private static final int FILE_REQUEST = 1001;
 
               @Override
               protected void onCreate(Bundle state) {
@@ -124,8 +136,46 @@ jobs:
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setAllowContentAccess(true);
+                  settings.setAllowFileAccess(false);
 
                   webView.setWebViewClient(new WebViewClient());
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(
+                          WebView view,
+                          ValueCallback<Uri[]> callback,
+                          FileChooserParams params
+                      ) {
+                          if (fileCallback != null) {
+                              fileCallback.onReceiveValue(null);
+                          }
+
+                          fileCallback = callback;
+
+                          Intent intent = new Intent(
+                              Intent.ACTION_OPEN_DOCUMENT
+                          );
+
+                          intent.addCategory(
+                              Intent.CATEGORY_OPENABLE
+                          );
+
+                          intent.setType("image/*");
+
+                          try {
+                              startActivityForResult(
+                                  intent,
+                                  FILE_REQUEST
+                              );
+                          } catch (Exception e) {
+                              fileCallback.onReceiveValue(null);
+                              fileCallback = null;
+                          }
+
+                          return true;
+                      }
+                  });
 
                   setContentView(webView);
 
@@ -135,6 +185,35 @@ jobs:
                       );
                   } else {
                       webView.restoreState(state);
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(
+                  int requestCode,
+                  int resultCode,
+                  Intent data
+              ) {
+                  super.onActivityResult(
+                      requestCode, resultCode, data
+                  );
+
+                  if (requestCode == FILE_REQUEST &&
+                      fileCallback != null) {
+
+                      Uri[] result = null;
+
+                      if (resultCode == RESULT_OK &&
+                          data != null &&
+                          data.getData() != null) {
+
+                          result = new Uri[]{
+                              data.getData()
+                          };
+                      }
+
+                      fileCallback.onReceiveValue(result);
+                      fileCallback = null;
                   }
               }
 
@@ -152,6 +231,21 @@ jobs:
                       super.onBackPressed();
                   }
               }
+
+              @Override
+              protected void onDestroy() {
+                  if (fileCallback != null) {
+                      fileCallback.onReceiveValue(null);
+                      fileCallback = null;
+                  }
+
+                  if (isFinishing() && webView != null) {
+                      webView.destroy();
+                      webView = null;
+                  }
+
+                  super.onDestroy();
+              }
           }
           EOF
 
@@ -159,7 +253,7 @@ jobs:
         run: |
           echo "android.useAndroidX=true" > gradle.properties
 
-      - name: Build APK
+      - name: Build Android APK
         run: gradle assembleDebug
 
       - name: Upload APK
