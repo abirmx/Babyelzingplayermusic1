@@ -1,0 +1,2970 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>iOS Music Glass Studio — Obsidian Gray Glossy</title>
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.min.js"></script>
+  <style>
+    :root {
+      --bg: #060709;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #e11d48;
+      --success: #10b981;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(156, 163, 175, 0.06) 0%, transparent 45%),
+        #060709;
+      color: var(--text);
+      overflow: hidden;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* === EFEK HITAM ABU-ABU GLOSSY RINGAN === */
+    .glossy-box {
+      position: relative;
+      background: linear-gradient(155deg, rgba(54, 58, 68, 0.48) 0%, rgba(14, 15, 19, 0.94) 55%, rgba(34, 37, 44, 0.62) 100%);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .glossy-shine::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(175deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.02) 34%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* === HALAMAN AWAL (HOME SCREEN: PROJECT BARU / PROJECT LAMA) === */
+    .home-screen {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.09) 0%, transparent 55%),
+        #060709;
+    }
+    .home-topbar {
+      flex: 0 0 auto;
+      padding: 16px 18px 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(32, 35, 42, 0.92) 0%, rgba(10, 11, 14, 0.96) 100%);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      touch-action: none;
+    }
+    .home-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #e5e7eb 0%, #6b7280 55%, #1f2937 100%);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+    .home-brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .home-brand p {
+      margin: 2px 0 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .home-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 16px 16px 40px 16px;
+    }
+    .home-container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .home-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .hero-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(82, 88, 102, 0.52) 0%, rgba(28, 31, 38, 0.85) 55%, rgba(12, 13, 17, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.14s ease;
+      text-align: left;
+      color: #fff;
+      touch-action: manipulation;
+    }
+    .hero-card.secondary {
+      background: linear-gradient(155deg, rgba(44, 48, 56, 0.45) 0%, rgba(12, 13, 16, 0.95) 100%);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .hero-card:active { transform: scale(0.985); }
+    .hero-card .hero-icon { font-size: 23px; }
+    .hero-card .hero-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .hero-card .hero-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d1d5db;
+      margin-top: 4px;
+      padding: 0 2px;
+    }
+    .count-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      color: #e5e7eb;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .project-item {
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .project-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #272a33, #0d0e12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      object-fit: cover;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #d1d5db;
+      overflow: hidden;
+    }
+    .project-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .project-meta {
+      flex: 1 1 170px;
+      min-width: 0;
+    }
+    .project-meta .p-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-meta .p-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-btns {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+    }
+    .project-btns button {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .empty-projects {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 15px;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* === STUDIO SCREEN === */
+    .studio-screen {
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+    }
+
+    /* === BAGIAN PREVIEW ATAS (TERKUNCI, TIDAK BISA DI-ZOOM / GESER) === */
+    .preview-stage {
+      flex: 0 0 auto;
+      width: 100%;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(16, 17, 21, 0.96) 72%, #060709 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      touch-action: none;
+    }
+    .top-header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .btn-compact {
+      flex: 0 0 auto !important;
+      padding: 6px 9px !important;
+      font-size: 12px !important;
+      border-radius: 8px !important;
+      line-height: 1.2 !important;
+    }
+    .project-title-bar {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f3f4f6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .top-right-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 36dvh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+      background: #000;
+      touch-action: none;
+    }
+    .player-bar {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      touch-action: manipulation;
+    }
+    .player-bar button {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      touch-action: manipulation;
+    }
+    .player-bar input[type="range"] {
+      touch-action: pan-x;
+    }
+    .time-text {
+      font-size: 11px;
+      color: #d1d5db;
+      min-width: 82px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === BAR MENU OPSI HORIZONTAL (BISA DI-GESER KIRI & KANAN) === */
+    .tabs-bar-wrap {
+      flex: 0 0 auto;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(24, 26, 32, 0.96) 0%, rgba(12, 13, 17, 0.98) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    .tabs-bar-wrap::-webkit-scrollbar { display: none; }
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+      min-width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .tab-pill {
+      flex: 0 0 auto !important;
+      padding: 9px 15px !important;
+      border-radius: 999px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      background: linear-gradient(180deg, rgba(46, 50, 60, 0.72) 0%, rgba(18, 20, 25, 0.95) 100%) !important;
+      color: #d1d5db !important;
+      touch-action: pan-x manipulation !important;
+    }
+    .tab-pill.active {
+      background: linear-gradient(180deg, #ffffff 0%, #d1d5db 55%, #9ca3af 100%) !important;
+      color: #090a0d !important;
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.18), inset 0 1px 0 #ffffff !important;
+    }
+
+    /* === PANEL OPSI DI BAWAH BAR (ONLY SCROLL KE BAWAH) === */
+    .controls-scroll {
+      flex: 1 1 auto;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+    }
+    .controls-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 44px 14px;
+    }
+    .tab-panel {
+      display: none;
+      border-radius: 16px;
+      padding: 16px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #e5e7eb;
+    }
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label span.val { color: #ffffff; font-weight: 700; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 9, 12, 0.9);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      touch-action: manipulation;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: #d1d5db;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+    }
+    input[type="file"] {
+      font-size: 12px;
+      color: var(--muted);
+      width: 100%;
+      touch-action: manipulation;
+    }
+    input[type="file"]::file-selector-button {
+      background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+      touch-action: pan-x;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #9ca3af 55%, #374151 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #9ca3af 55%, #374151 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .trim-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .trim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .trim-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .trim-summary {
+      font-size: 11.5px;
+      color: #e5e7eb;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      position: relative;
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #f3f4f6;
+      background: linear-gradient(180deg, rgba(55, 59, 69, 0.78) 0%, rgba(16, 18, 22, 0.96) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.12s ease, filter 0.14s ease;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.active, button.primary {
+      background: linear-gradient(180deg, #f9fafb 0%, #d1d5db 52%, #9ca3af 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: #090a0d;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14), inset 0 1px 0 #ffffff;
+    }
+    button.success {
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.25) 0%, rgba(16, 185, 129, 0.32) 100%);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    button.danger {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 60%, #881337 100%);
+      border-color: rgba(253, 164, 175, 0.45);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    button.small-btn {
+      padding: 7px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    /* === POP-UP MODALS === */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 8, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      touch-action: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .modal-card.left-align {
+      align-items: stretch;
+      text-align: left;
+    }
+    .modal-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      box-shadow: 0 0 10px #ffffff;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+    .modal-percent {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .modal-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .modal-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #9ca3af, #ffffff);
+      transition: width 0.12s linear;
+    }
+    .modal-eta {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f3f4f6;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .modal-status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+    .modal-cancel-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       HALAMAN 1: HOME / PROJECT BARU & PROJECT LAMA
+       ========================================================= -->
+  <section class="home-screen" id="homeScreen">
+    <div class="home-topbar">
+      <div class="home-brand">
+        <div class="brand-orb">🎵</div>
+        <div>
+          <h1>iOS Music Glass Studio</h1>
+          <p>Kelola project baru, project lama, atau simpan ke .ZIP</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-scroll">
+      <div class="home-container">
+        <div class="home-actions-grid">
+          <button class="hero-card glossy-shine" onclick="openNewProjectModal()">
+            <span class="hero-icon">✨</span>
+            <span class="hero-title">+ Buat Project Baru</span>
+            <span class="hero-desc">Masukkan judul project baru lalu langsung masuk ke studio template.</span>
+          </button>
+
+          <button class="hero-card secondary glossy-shine" onclick="document.getElementById('importZipInput').click()">
+            <span class="hero-icon">📂</span>
+            <span class="hero-title">Buka File Project (.ZIP)</span>
+            <span class="hero-desc">Impor & lanjutkan project lama dari file .ZIP yang tersimpan.</span>
+          </button>
+          <input type="file" id="importZipInput" accept=".zip,application/zip" style="display:none;" />
+        </div>
+
+        <div class="list-header">
+          <span>Project Lama (Tersimpan)</span>
+          <span class="count-pill" id="projectCount">0 Project</span>
+        </div>
+
+        <div class="project-list" id="projectList">
+          <div class="empty-projects">Belum ada project tersimpan. Klik <b>+ Buat Project Baru</b> untuk memulai.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       HALAMAN 2: STUDIO TEMPLATE
+       ========================================================= -->
+  <section class="studio-screen" id="studioScreen">
+    <header class="preview-stage" id="previewStage">
+      <div class="top-header">
+        <div class="top-left">
+          <button class="btn-compact" onclick="goHome()" title="Kembali ke Daftar Project">←</button>
+          <div class="project-title-bar" id="studioProjectTitle" onclick="renameCurrentProject()" title="Klik untuk ganti judul project">Untitled</div>
+        </div>
+        <div class="top-right-btns">
+          <button class="btn-compact" id="btnUndo" onclick="undoTemplate()" title="Undo" disabled>↶</button>
+          <button class="btn-compact" id="btnRedo" onclick="redoTemplate()" title="Redo" disabled>↷</button>
+          <button class="btn-compact success" id="btnSaveProjectZip" onclick="exportCurrentProjectZip()">💾 .ZIP</button>
+          <button class="btn-compact primary" id="btnRenderTop" onclick="openRenderSetupModal()">🎬 Render</button>
+        </div>
+      </div>
+
+      <canvas id="canvas" width="1080" height="1920"></canvas>
+
+      <div class="player-bar glossy-box glossy-shine">
+        <button id="btnPlay" class="primary" onclick="togglePlay()">▶ Play</button>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <div class="time-text" id="timeDisplay">0:00 / 0:00</div>
+      </div>
+    </header>
+
+    <!-- BAR MENU LURUS KE KIRI & KANAN -->
+    <nav class="tabs-bar-wrap" id="tabsBarWrap">
+      <div class="tabs-bar">
+        <button class="tab-pill active" id="tabBtn-lagu" onclick="switchTab('lagu', this)">🎵 Lagu</button>
+        <button class="tab-pill" id="tabBtn-cover" onclick="switchTab('cover', this)">🖼️ Cover & Background</button>
+        <button class="tab-pill" id="tabBtn-judul" onclick="switchTab('judul', this)">✍️ Judul & Artis</button>
+        <button class="tab-pill" id="tabBtn-kaca" onclick="switchTab('kaca', this)">✨ Kartu Kaca & Rasio</button>
+      </div>
+    </nav>
+
+    <!-- AREA OPSI (ONLY SCROLL KE BAWAH) -->
+    <div class="controls-scroll">
+      <main class="controls-container">
+
+        <!-- TAB 1: LAGU + POTONG MULAI & AKHIR -->
+        <div class="tab-panel glossy-box glossy-shine active" id="panel-lagu">
+          <div class="section-title">Pengaturan Lagu & Rentang Render</div>
+          <label>Upload File Musik (.mp3 / .wav / .m4a)</label>
+          <input type="file" id="audioInput" accept="audio/*" />
+
+          <div class="trim-box">
+            <label style="color:#e5e7eb; font-weight:700;">Potong Bagian Lagu yang Mau Di-Render</label>
+            <div class="trim-grid">
+              <div class="trim-col">
+                <label>Mulai (MM:SS)</label>
+                <input type="text" id="trimStartInput" value="00:00" placeholder="00:10" />
+                <button type="button" class="small-btn" onclick="setTrimFromCurrent('start')">📍 Posisi Skrg</button>
+              </div>
+              <div class="trim-col">
+                <label>Akhir (MM:SS)</label>
+                <input type="text" id="trimEndInput" value="" placeholder="00:40" />
+                <button type="button" class="small-btn" onclick="setTrimFromCurrent('end')">📍 Posisi Skrg</button>
+              </div>
+            </div>
+            <div class="trim-summary" id="trimSummary">Upload musik untuk melihat durasi & rentang render.</div>
+            <div class="btn-row">
+              <button type="button" class="small-btn primary" onclick="playTrimRange()">▶ Putar Rentang Ini</button>
+              <button type="button" class="small-btn" onclick="resetTrimRange()">↺ Full Lagu</button>
+            </div>
+          </div>
+
+          <label>
+            Volume Audio
+            <span class="val" id="volVal">80%</span>
+          </label>
+          <input type="range" id="volSlider" min="0" max="100" value="80" />
+        </div>
+
+        <!-- TAB 2: COVER & BACKGROUND -->
+        <div class="tab-panel glossy-box glossy-shine" id="panel-cover">
+          <div class="section-title">Cover Foto & Background</div>
+          <label>Ganti Cover Pakai Foto Sendiri (Default: album.jpg)</label>
+          <input type="file" id="coverInput" accept="image/*" />
+          <div class="btn-row">
+            <button type="button" onclick="resetCustomCover()">🔄 Gunakan album.jpg (Default)</button>
+          </div>
+
+          <label style="margin-top:4px;">Sumber Background</label>
+          <select id="bgMode">
+            <option value="dark" selected>Hitam ke Abu-abu (Default)</option>
+            <option value="cover">Mengikuti Cover Foto</option>
+            <option value="custom">Background Sendiri</option>
+          </select>
+
+          <div id="customBgWrap" style="display:none; flex-direction:column; gap:7px;">
+            <label>Upload Background Sendiri</label>
+            <input type="file" id="bgInput" accept="image/*" />
+          </div>
+
+          <label>
+            Blur Background (0 = Tidak Blur)
+            <span class="val" id="blurVal">35px</span>
+          </label>
+          <input type="range" id="blurSlider" min="0" max="80" value="35" />
+        </div>
+
+        <!-- TAB 3: JUDUL & ARTIS -->
+        <div class="tab-panel glossy-box glossy-shine" id="panel-judul">
+          <div class="section-title">Judul, Artis & Teks Pill</div>
+          <label>Judul Lagu (jeda 2 dtk lalu berjalan)</label>
+          <input type="text" id="songTitle" value="BABYELZING PLAYER MUSIC" />
+          <label>Nama Artis / Subtitle</label>
+          <input type="text" id="songArtist" value="BABYELZING" />
+          <label>Teks Pill Bawah (Watermark / Device)</label>
+          <input type="text" id="badgeText" value="iPhone" />
+        </div>
+
+        <!-- TAB 4: KARTU KACA & RASIO -->
+        <div class="tab-panel glossy-box glossy-shine" id="panel-kaca">
+          <div class="section-title">Kartu Kaca iOS & Ukuran Template</div>
+          <label>Ukuran Template</label>
+          <div class="btn-row">
+            <button id="btnRatio916" class="active" onclick="setRatio('9:16')">9:16 (1080×1920)</button>
+            <button id="btnRatio169" onclick="setRatio('16:9')">16:9 (1920×1080)</button>
+          </div>
+          <label>
+            Glossy Kartu Kaca (100% = Transparan)
+            <span class="val" id="glossyVal">50%</span>
+          </label>
+          <input type="range" id="glossySlider" min="0" max="100" value="50" />
+          <div class="btn-row" style="margin-top:4px;">
+            <button id="btnZip" class="success" onclick="exportCurrentProjectZip()">📦 Simpan Project (.ZIP)</button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- POP-UP BUAT PROJECT BARU (TANPA PILIHAN RASIO) -->
+  <div class="modal-overlay" id="newProjectModal">
+    <div class="modal-card left-align glossy-box glossy-shine">
+      <h2 class="modal-title">✨ Buat Project Baru</h2>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <label>Masukkan Judul Project</label>
+        <input type="text" id="newProjectNameInput" placeholder="Contoh: Mixtape Babyelzing 2026" />
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button type="button" onclick="closeNewProjectModal()">Batal</button>
+        <button type="button" class="primary" onclick="confirmCreateProject()">Masuk Template →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP PERTAMA SAAT RENDER: PILIH RESOLUSI & FPS (25 - 60 FPS) -->
+  <div class="modal-overlay" id="renderSetupModal">
+    <div class="modal-card left-align glossy-box glossy-shine">
+      <h2 class="modal-title">🎬 Pengaturan Render Video (.MP4)</h2>
+      <div id="setupTrimNotice" style="font-size:12px; color:#e5e7eb; background:rgba(255,255,255,0.07); padding:8px 10px; border-radius:9px;"></div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <label>Pilih Resolusi Video (<span id="setupRatioLabel">9:16</span>)</label>
+        <select id="renderResSelect"></select>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <label>
+          Frame Rate (25 – 60 FPS)
+          <span class="val" id="renderFpsVal">30 FPS</span>
+        </label>
+        <input type="range" id="renderFpsSlider" min="25" max="60" step="1" value="30" />
+        <div class="btn-row">
+          <button type="button" class="btn-compact" onclick="setRenderFpsPreset(25)">25</button>
+          <button type="button" class="btn-compact" onclick="setRenderFpsPreset(30)">30</button>
+          <button type="button" class="btn-compact" onclick="setRenderFpsPreset(45)">45</button>
+          <button type="button" class="btn-compact" onclick="setRenderFpsPreset(60)">60 FPS</button>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button type="button" onclick="closeRenderSetupModal()">Batal</button>
+        <button type="button" class="primary" onclick="confirmStartRender()">Mulai Render .MP4 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP PROSES RENDER MP4 -->
+  <div class="modal-overlay" id="renderModal">
+    <div class="modal-card glossy-box glossy-shine">
+      <h2 class="modal-title"><span class="pulse-dot" id="modalDot"></span> Merender Video .MP4</h2>
+      <div class="modal-percent" id="modalPercent">0%</div>
+      <div class="modal-bar-bg">
+        <div class="modal-bar-fill" id="modalBarFill"></div>
+      </div>
+      <div class="modal-eta" id="modalEta">Perkiraan selesai: Menghitung...</div>
+      <div class="modal-status" id="modalStatus">Menyiapkan audio & encoder...</div>
+      <button class="modal-cancel-btn danger" id="btnCancelRender" onclick="cancelRender()">✖ Batalkan Render</button>
+    </div>
+  </div>
+
+  <script>
+    // === KUNCI ZOOM DI PREVIEW & VIEWPORT ===
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+
+    const previewStage = document.getElementById('previewStage');
+    let lastPreviewTap = 0;
+    previewStage.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastPreviewTap <= 320 && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+      }
+      lastPreviewTap = now;
+    }, { passive: false });
+
+    document.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+        e.preventDefault();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.target.tagName !== 'INPUT' && document.getElementById('studioScreen').style.display === 'flex') {
+        if (e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undoTemplate(); }
+        if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); redoTemplate(); }
+      }
+    });
+
+    document.getElementById('newProjectNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        confirmCreateProject();
+      }
+    });
+
+    // === TAB NAVIGATION (BAR LURUS KIRI-KANAN) ===
+    function switchTab(tabKey, btnEl) {
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('panel-' + tabKey).classList.add('active');
+      btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      document.querySelector('.controls-scroll').scrollTop = 0;
+    }
+
+    // === STATE APLIKASI & PROJECT ===
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let currentProjectId = null;
+    let currentProjectTitle = 'Project Baru';
+
+    let currentRatio = '9:16';
+    let glossyPercent = 50;
+    let blurPx = 35;
+    let bgMode = 'dark';
+    let volumeLevel = 0.8;
+    let marqueeStartMs = performance.now();
+    let previewRangeActive = false;
+
+    const audio = new Audio();
+    audio.crossOrigin = 'anonymous';
+    audio.volume = volumeLevel;
+    let currentAudioFile = null;
+    let currentCoverBlob = null;
+    let currentBgBlob = null;
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let freqData = new Uint8Array(256);
+
+    // === CACHE BACKGROUND BLUR ===
+    const bgCacheCanvas = document.createElement('canvas');
+    const bgCacheCtx = bgCacheCanvas.getContext('2d');
+    let bgCacheKey = '';
+
+    // === HELPER WAKTU TRIM (MENDUKUNG FORMAT 00:10, 00.10, 1:05:10, ATAU DETIK) ===
+    function parseTimeInput(str) {
+      if (str === null || str === undefined) return null;
+      let s = String(str).trim();
+      if (!s) return null;
+      // Ubah titik menjadi titik dua jika format MM.SS (contoh 00.10 -> 00:10)
+      if (!s.includes(':') && s.includes('.')) {
+        const dotParts = s.split('.');
+        if (dotParts.length === 2 && dotParts[1].length === 2 && /^\d+$/.test(dotParts[0]) && /^\d+$/.test(dotParts[1])) {
+          s = dotParts[0] + ':' + dotParts[1];
+        } else if (dotParts.length === 3) {
+          s = dotParts.join(':');
+        }
+      }
+      if (s.includes(':')) {
+        const parts = s.split(':').map(p => Number(p));
+        if (parts.some(n => isNaN(n) || n < 0)) return null;
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return null;
+      }
+      const num = Number(s);
+      return (!isNaN(num) && num >= 0) ? num : null;
+    }
+
+    function formatTimeInput(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const total = Math.floor(sec);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getEffectiveTrimRange(totalDur) {
+      const dur = (isFinite(totalDur) && totalDur > 0) ? totalDur : 0;
+      let startSec = parseTimeInput(document.getElementById('trimStartInput').value);
+      let endSec = parseTimeInput(document.getElementById('trimEndInput').value);
+
+      if (startSec === null) startSec = 0;
+      if (dur > 0) {
+        startSec = Math.max(0, Math.min(dur - 0.5, startSec));
+        if (endSec === null || endSec <= 0) endSec = dur;
+        endSec = Math.max(startSec + 0.5, Math.min(dur, endSec));
+      } else {
+        if (endSec === null) endSec = 0;
+      }
+      return { startSec, endSec, clipDur: Math.max(0, endSec - startSec) };
+    }
+
+    function updateTrimSummary() {
+      const el = document.getElementById('trimSummary');
+      if (!audio.src || !isFinite(audio.duration) || audio.duration <= 0) {
+        el.textContent = 'Upload musik untuk melihat durasi & rentang render.';
+        return;
+      }
+      const { startSec, endSec, clipDur } = getEffectiveTrimRange(audio.duration);
+      el.textContent = `Durasi render: ${formatTime(clipDur)} (${formatTime(startSec)} → ${formatTime(endSec)} dari total ${formatTime(audio.duration)})`;
+    }
+
+    function setTrimFromCurrent(which) {
+      if (!audio.src || !isFinite(audio.duration)) {
+        alert('Upload file musik terlebih dahulu.');
+        return;
+      }
+      const formatted = formatTimeInput(audio.currentTime || 0);
+      if (which === 'start') {
+        document.getElementById('trimStartInput').value = formatted;
+      } else {
+        document.getElementById('trimEndInput').value = formatted;
+      }
+      updateTrimSummary();
+      pushHistory();
+      scheduleSaveCurrentProject();
+    }
+
+    function resetTrimRange() {
+      document.getElementById('trimStartInput').value = '00:00';
+      document.getElementById('trimEndInput').value = (isFinite(audio.duration) && audio.duration > 0) ? formatTimeInput(audio.duration) : '';
+      updateTrimSummary();
+      pushHistory();
+      scheduleSaveCurrentProject();
+    }
+
+    function playTrimRange() {
+      if (!audio.src || !isFinite(audio.duration)) {
+        alert('Upload file musik terlebih dahulu.');
+        return;
+      }
+      initAudioGraph();
+      const { startSec } = getEffectiveTrimRange(audio.duration);
+      audio.currentTime = startSec;
+      previewRangeActive = true;
+      marqueeStartMs = performance.now();
+      audio.play();
+      document.getElementById('btnPlay').textContent = '⏸ Pause';
+    }
+
+    // === UNDO / REDO HISTORY ===
+    let historyStack = [];
+    let historyIndex = -1;
+    let isRestoringHistory = false;
+    let textHistoryDebounce = null;
+
+    function getTemplateSnapshot() {
+      return {
+        ratio: currentRatio,
+        songTitle: document.getElementById('songTitle').value,
+        songArtist: document.getElementById('songArtist').value,
+        badgeText: document.getElementById('badgeText').value,
+        trimStartStr: document.getElementById('trimStartInput').value,
+        trimEndStr: document.getElementById('trimEndInput').value,
+        glossyPercent,
+        blurPx,
+        bgMode,
+        volumeLevel,
+        coverBlob: currentCoverBlob,
+        bgBlob: currentBgBlob
+      };
+    }
+
+    function snapshotsEqual(a, b) {
+      if (!a || !b) return false;
+      return a.ratio === b.ratio &&
+        a.songTitle === b.songTitle &&
+        a.songArtist === b.songArtist &&
+        a.badgeText === b.badgeText &&
+        a.trimStartStr === b.trimStartStr &&
+        a.trimEndStr === b.trimEndStr &&
+        a.glossyPercent === b.glossyPercent &&
+        a.blurPx === b.blurPx &&
+        a.bgMode === b.bgMode &&
+        a.volumeLevel === b.volumeLevel &&
+        a.coverBlob === b.coverBlob &&
+        a.bgBlob === b.bgBlob;
+    }
+
+    function resetHistory() {
+      historyStack = [getTemplateSnapshot()];
+      historyIndex = 0;
+      updateUndoRedoUI();
+    }
+
+    function pushHistory() {
+      if (isRestoringHistory || !currentProjectId) return;
+      const snap = getTemplateSnapshot();
+      if (historyIndex >= 0 && snapshotsEqual(historyStack[historyIndex], snap)) return;
+      historyStack = historyStack.slice(0, historyIndex + 1);
+      historyStack.push(snap);
+      if (historyStack.length > 50) historyStack.shift();
+      historyIndex = historyStack.length - 1;
+      updateUndoRedoUI();
+    }
+
+    function updateUndoRedoUI() {
+      const btnU = document.getElementById('btnUndo');
+      const btnR = document.getElementById('btnRedo');
+      if (btnU) btnU.disabled = historyIndex <= 0;
+      if (btnR) btnR.disabled = historyIndex >= historyStack.length - 1;
+    }
+
+    async function applyHistorySnapshot(snap) {
+      isRestoringHistory = true;
+      try {
+        currentRatio = snap.ratio;
+        document.getElementById('btnRatio916').classList.toggle('active', snap.ratio === '9:16');
+        document.getElementById('btnRatio169').classList.toggle('active', snap.ratio === '16:9');
+        canvas.width = snap.ratio === '9:16' ? 1080 : 1920;
+        canvas.height = snap.ratio === '9:16' ? 1920 : 1080;
+
+        document.getElementById('songTitle').value = snap.songTitle;
+        document.getElementById('songArtist').value = snap.songArtist;
+        document.getElementById('badgeText').value = snap.badgeText;
+        document.getElementById('trimStartInput').value = snap.trimStartStr ?? '00:00';
+        document.getElementById('trimEndInput').value = snap.trimEndStr ?? '';
+        updateTrimSummary();
+
+        glossyPercent = snap.glossyPercent;
+        document.getElementById('glossySlider').value = glossyPercent;
+        document.getElementById('glossyVal').textContent = glossyPercent + '%';
+
+        blurPx = snap.blurPx;
+        document.getElementById('blurSlider').value = blurPx;
+        document.getElementById('blurVal').textContent = blurPx + 'px';
+
+        bgMode = snap.bgMode;
+        document.getElementById('bgMode').value = bgMode;
+        document.getElementById('customBgWrap').style.display = bgMode === 'custom' ? 'flex' : 'none';
+
+        volumeLevel = snap.volumeLevel;
+        audio.volume = volumeLevel;
+        const volPct = Math.round(volumeLevel * 100);
+        document.getElementById('volSlider').value = volPct;
+        document.getElementById('volVal').textContent = volPct + '%';
+
+        if (snap.coverBlob !== currentCoverBlob) {
+          currentCoverBlob = snap.coverBlob;
+          customCoverImg = null;
+          if (currentCoverBlob) {
+            await new Promise((resolve) => {
+              const img = new Image();
+              img.onload = () => { customCoverImg = img; resolve(); };
+              img.onerror = () => resolve();
+              img.src = URL.createObjectURL(currentCoverBlob);
+            });
+          }
+        }
+
+        if (snap.bgBlob !== currentBgBlob) {
+          currentBgBlob = snap.bgBlob;
+          customBgImg = null;
+          if (currentBgBlob) {
+            await new Promise((resolve) => {
+              const img = new Image();
+              img.onload = () => { customBgImg = img; resolve(); };
+              img.onerror = () => resolve();
+              img.src = URL.createObjectURL(currentBgBlob);
+            });
+          }
+        }
+        bgCacheKey = '';
+        scheduleSaveCurrentProject();
+      } finally {
+        isRestoringHistory = false;
+        updateUndoRedoUI();
+      }
+    }
+
+    async function undoTemplate() {
+      if (historyIndex <= 0) return;
+      historyIndex--;
+      await applyHistorySnapshot(historyStack[historyIndex]);
+    }
+
+    async function redoTemplate() {
+      if (historyIndex >= historyStack.length - 1) return;
+      historyIndex++;
+      await applyHistorySnapshot(historyStack[historyIndex]);
+    }
+
+    const smoothLiveBars = new Float32Array([0.22, 0.28, 0.35, 0.30, 0.24, 0.18]);
+    const FFT_BANDS = [
+      [1, 2, 0],
+      [2, 4, 2],
+      [4, 8, 5],
+      [8, 18, 9],
+      [18, 42, 13],
+      [42, 96, 16]
+    ];
+
+    const FFT_N = 512;
+    const HANN_512 = new Float32Array(FFT_N);
+    const BITREV_512 = new Uint16Array(FFT_N);
+    for (let i = 0; i < FFT_N; i++) {
+      HANN_512[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_N - 1)));
+      let rev = 0, x = i;
+      for (let b = 0; b < 9; b++) { rev = (rev << 1) | (x & 1); x >>= 1; }
+      BITREV_512[i] = rev;
+    }
+
+    function compute6BandsFromPCM(chL, chR, centerSample) {
+      const re = new Float32Array(FFT_N);
+      const im = new Float32Array(FFT_N);
+      const start = centerSample - (FFT_N >> 1);
+      for (let i = 0; i < FFT_N; i++) {
+        const idx = start + i;
+        const s = (idx >= 0 && idx < chL.length) ? (chL[idx] + chR[idx]) * 0.5 : 0;
+        re[i] = s * HANN_512[i];
+      }
+      for (let i = 0; i < FFT_N; i++) {
+        const j = BITREV_512[i];
+        if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; }
+      }
+      for (let len = 2; len <= FFT_N; len <<= 1) {
+        const half = len >> 1;
+        const ang = (-2 * Math.PI) / len;
+        const wCos = Math.cos(ang);
+        const wSin = Math.sin(ang);
+        for (let i = 0; i < FFT_N; i += len) {
+          let curR = 1, curI = 0;
+          for (let j = 0; j < half; j++) {
+            const uR = re[i + j];
+            const uI = im[i + j];
+            const vR = re[i + j + half] * curR - im[i + j + half] * curI;
+            const vI = re[i + j + half] * curI + im[i + j + half] * curR;
+            re[i + j] = uR + vR;
+            im[i + j] = uI + vI;
+            re[i + j + half] = uR - vR;
+            im[i + j + half] = uI - vI;
+            const nextR = curR * wCos - curI * wSin;
+            curI = curR * wSin + curI * wCos;
+            curR = nextR;
+          }
+        }
+      }
+      const out = new Float32Array(6);
+      for (let b = 0; b < 6; b++) {
+        const [bStart, bEnd, boostDb] = FFT_BANDS[b];
+        let sumSq = 0, cnt = 0;
+        for (let k = bStart; k <= bEnd; k++) {
+          const mag = Math.sqrt(re[k] * re[k] + im[k] * im[k]) / (FFT_N * 0.25);
+          sumSq += mag * mag;
+          cnt++;
+        }
+        const rms = Math.sqrt(sumSq / cnt);
+        const db = 20 * Math.log10(rms + 1e-6) + boostDb;
+        out[b] = Math.max(0.16, Math.min(1, (db + 50) / 40));
+      }
+      return out;
+    }
+
+    function updateSmoothLiveBars(animSec) {
+      if (analyser && !audio.paused) {
+        analyser.getByteFrequencyData(freqData);
+        for (let b = 0; b < 6; b++) {
+          const [bStart, bEnd, boostDb] = FFT_BANDS[b];
+          let sum = 0, cnt = 0;
+          for (let k = bStart; k <= bEnd; k++) {
+            sum += freqData[k] || 0;
+            cnt++;
+          }
+          const avgNorm = (sum / Math.max(1, cnt)) / 255;
+          const boosted = Math.pow(avgNorm, 0.92) * (1 + boostDb * 0.025);
+          const target = Math.max(0.16, Math.min(1, boosted));
+          if (target > smoothLiveBars[b]) {
+            smoothLiveBars[b] = smoothLiveBars[b] * 0.45 + target * 0.55;
+          } else {
+            smoothLiveBars[b] = smoothLiveBars[b] * 0.80 + target * 0.20;
+          }
+        }
+      } else {
+        for (let b = 0; b < 6; b++) {
+          const idle = 0.20 + 0.04 * Math.sin(animSec * 1.8 + b * 0.7);
+          smoothLiveBars[b] = smoothLiveBars[b] * 0.88 + idle * 0.12;
+        }
+      }
+      return smoothLiveBars;
+    }
+
+    // === COVER DEFAULT: album.jpg + OPSI GANTI COVER FOTO SENDIRI ===
+    const albumImg = new Image();
+    let albumLoaded = false;
+    albumImg.onload = () => { albumLoaded = true; bgCacheKey = ''; };
+    albumImg.onerror = () => { albumLoaded = false; bgCacheKey = ''; };
+    albumImg.src = 'album.jpg';
+
+    let customCoverImg = null;
+    let customBgImg = null;
+    let defaultBgCanvas = createDarkGrayDefaultCanvas();
+
+    let isRenderingMp4 = false;
+    let cancelRenderFlag = false;
+
+    function createDarkGrayDefaultCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 1000; c.height = 1000;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 1000, 1000);
+      grad.addColorStop(0, '#090a0d');
+      grad.addColorStop(0.5, '#343842');
+      grad.addColorStop(1, '#111318');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 1000, 1000);
+      return c;
+    }
+
+    // === DATABASE PROJECT (INDEXEDDB) ===
+    const DB_NAME = 'ios_music_glass_projects_db';
+    const STORE_NAME = 'projects';
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+      return dbPromise;
+    }
+
+    async function dbGetAllProjects() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => resolve([]);
+        });
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function dbGetProject(id) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function dbSaveProject(projectObj) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(projectObj);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function dbDeleteProject(id) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function generateThumbDataUrl() {
+      try {
+        const tc = document.createElement('canvas');
+        const scale = 200 / Math.max(canvas.width, canvas.height);
+        tc.width = Math.max(80, Math.round(canvas.width * scale));
+        tc.height = Math.max(80, Math.round(canvas.height * scale));
+        const tg = tc.getContext('2d');
+        tg.drawImage(canvas, 0, 0, tc.width, tc.height);
+        return tc.toDataURL('image/jpeg', 0.7);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function collectCurrentProjectState() {
+      return {
+        id: currentProjectId,
+        projectTitle: currentProjectTitle,
+        ratio: currentRatio,
+        songTitle: document.getElementById('songTitle').value,
+        songArtist: document.getElementById('songArtist').value,
+        badgeText: document.getElementById('badgeText').value,
+        trimStartStr: document.getElementById('trimStartInput').value,
+        trimEndStr: document.getElementById('trimEndInput').value,
+        glossyPercent,
+        blurPx,
+        bgMode,
+        volumeLevel,
+        audioBlob: currentAudioFile || null,
+        audioName: currentAudioFile ? currentAudioFile.name : null,
+        coverBlob: currentCoverBlob || null,
+        bgBlob: currentBgBlob || null,
+        thumbDataUrl: generateThumbDataUrl(),
+        updatedAt: Date.now()
+      };
+    }
+
+    let saveDebounce = null;
+    function scheduleSaveCurrentProject() {
+      if (!currentProjectId) return;
+      clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(async () => {
+        await dbSaveProject(collectCurrentProjectState());
+      }, 350);
+    }
+
+    // === NAVIGASI HOME & STUDIO ===
+    function openNewProjectModal() {
+      document.getElementById('newProjectNameInput').value = '';
+      document.getElementById('newProjectModal').classList.add('open');
+      setTimeout(() => document.getElementById('newProjectNameInput').focus(), 100);
+    }
+
+    function closeNewProjectModal() {
+      document.getElementById('newProjectModal').classList.remove('open');
+    }
+
+    async function confirmCreateProject() {
+      const rawTitle = document.getElementById('newProjectNameInput').value.trim();
+      const title = rawTitle || ('Project ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+      closeNewProjectModal();
+
+      const freshProject = {
+        id: 'prj_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        projectTitle: title,
+        ratio: '9:16',
+        songTitle: 'BABYELZING PLAYER MUSIC',
+        songArtist: 'BABYELZING',
+        badgeText: 'iPhone',
+        trimStartStr: '00:00',
+        trimEndStr: '',
+        glossyPercent: 50,
+        blurPx: 35,
+        bgMode: 'dark',
+        volumeLevel: 0.8,
+        audioBlob: null,
+        audioName: null,
+        coverBlob: null,
+        bgBlob: null,
+        thumbDataUrl: null,
+        updatedAt: Date.now()
+      };
+      await dbSaveProject(freshProject);
+      await enterStudioWithProject(freshProject);
+    }
+
+    async function openSavedProject(id) {
+      const prj = await dbGetProject(id);
+      if (!prj) {
+        alert('Project tidak ditemukan.');
+        return;
+      }
+      await enterStudioWithProject(prj);
+    }
+
+    async function deleteSavedProject(id) {
+      if (!confirm('Hapus project ini dari daftar project lama?')) return;
+      await dbDeleteProject(id);
+      await renderProjectList();
+    }
+
+    async function enterStudioWithProject(prj) {
+      isRestoringHistory = true;
+      currentProjectId = prj.id;
+      currentProjectTitle = prj.projectTitle || 'Untitled Project';
+      document.getElementById('studioProjectTitle').textContent = '✏️ ' + currentProjectTitle;
+
+      currentRatio = prj.ratio || '9:16';
+      document.getElementById('btnRatio916').classList.toggle('active', currentRatio === '9:16');
+      document.getElementById('btnRatio169').classList.toggle('active', currentRatio === '16:9');
+      canvas.width = currentRatio === '9:16' ? 1080 : 1920;
+      canvas.height = currentRatio === '9:16' ? 1920 : 1080;
+
+      document.getElementById('songTitle').value = prj.songTitle ?? 'BABYELZING PLAYER MUSIC';
+      document.getElementById('songArtist').value = prj.songArtist ?? 'BABYELZING';
+      document.getElementById('badgeText').value = prj.badgeText ?? 'iPhone';
+      document.getElementById('trimStartInput').value = prj.trimStartStr ?? '00:00';
+      document.getElementById('trimEndInput').value = prj.trimEndStr ?? '';
+
+      glossyPercent = prj.glossyPercent ?? 50;
+      document.getElementById('glossySlider').value = glossyPercent;
+      document.getElementById('glossyVal').textContent = glossyPercent + '%';
+
+      blurPx = prj.blurPx ?? 35;
+      document.getElementById('blurSlider').value = blurPx;
+      document.getElementById('blurVal').textContent = blurPx + 'px';
+
+      bgMode = prj.bgMode || 'dark';
+      document.getElementById('bgMode').value = bgMode;
+      document.getElementById('customBgWrap').style.display = bgMode === 'custom' ? 'flex' : 'none';
+
+      volumeLevel = prj.volumeLevel ?? 0.8;
+      audio.volume = volumeLevel;
+      const volPct = Math.round(volumeLevel * 100);
+      document.getElementById('volSlider').value = volPct;
+      document.getElementById('volVal').textContent = volPct + '%';
+
+      audio.pause();
+      previewRangeActive = false;
+      audio.src = '';
+      currentAudioFile = null;
+      document.getElementById('audioInput').value = '';
+      document.getElementById('btnPlay').textContent = '▶ Play';
+      document.getElementById('seekBar').value = 0;
+      document.getElementById('timeDisplay').textContent = '0:00 / 0:00';
+
+      if (prj.audioBlob) {
+        currentAudioFile = new File([prj.audioBlob], prj.audioName || 'audio.mp3', {
+          type: prj.audioBlob.type || 'audio/mpeg'
+        });
+        audio.src = URL.createObjectURL(currentAudioFile);
+      }
+      updateTrimSummary();
+
+      customCoverImg = null;
+      currentCoverBlob = prj.coverBlob || null;
+      document.getElementById('coverInput').value = '';
+      if (currentCoverBlob) {
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => { customCoverImg = img; resolve(); };
+          img.onerror = () => resolve();
+          img.src = URL.createObjectURL(currentCoverBlob);
+        });
+      }
+
+      customBgImg = null;
+      currentBgBlob = prj.bgBlob || null;
+      document.getElementById('bgInput').value = '';
+      if (currentBgBlob) {
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => { customBgImg = img; resolve(); };
+          img.onerror = () => resolve();
+          img.src = URL.createObjectURL(currentBgBlob);
+        });
+      }
+
+      bgCacheKey = '';
+      marqueeStartMs = performance.now();
+      document.getElementById('homeScreen').style.display = 'none';
+      document.getElementById('studioScreen').style.display = 'flex';
+      switchTab('lagu', document.getElementById('tabBtn-lagu'));
+
+      renderScene(ctx, canvas.width, canvas.height);
+      isRestoringHistory = false;
+      resetHistory();
+      await dbSaveProject(collectCurrentProjectState());
+    }
+
+    async function goHome() {
+      if (isRenderingMp4) return;
+      previewRangeActive = false;
+      if (!audio.paused) {
+        audio.pause();
+        document.getElementById('btnPlay').textContent = '▶ Play';
+      }
+      if (currentProjectId) {
+        renderScene(ctx, canvas.width, canvas.height);
+        await dbSaveProject(collectCurrentProjectState());
+      }
+      document.getElementById('studioScreen').style.display = 'none';
+      document.getElementById('homeScreen').style.display = 'flex';
+      await renderProjectList();
+    }
+
+    function renameCurrentProject() {
+      const next = prompt('Ubah Judul Project:', currentProjectTitle);
+      if (next !== null && next.trim()) {
+        currentProjectTitle = next.trim();
+        document.getElementById('studioProjectTitle').textContent = '✏️ ' + currentProjectTitle;
+        scheduleSaveCurrentProject();
+      }
+    }
+
+    async function renderProjectList() {
+      const container = document.getElementById('projectList');
+      const countEl = document.getElementById('projectCount');
+      const projects = await dbGetAllProjects();
+      countEl.textContent = projects.length + ' Project';
+
+      if (projects.length === 0) {
+        container.innerHTML = '<div class="empty-projects">Belum ada project tersimpan. Klik <b>+ Buat Project Baru</b> untuk memulai.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      for (const p of projects) {
+        const item = document.createElement('div');
+        item.className = 'project-item glossy-box glossy-shine';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'project-thumb';
+        if (p.thumbDataUrl) {
+          const im = document.createElement('img');
+          im.src = p.thumbDataUrl;
+          thumb.appendChild(im);
+        } else {
+          thumb.textContent = p.ratio === '16:9' ? '🖥️' : '📱';
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'project-meta';
+        const dt = new Date(p.updatedAt || Date.now()).toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+        const titleEl = document.createElement('div');
+        titleEl.className = 'p-title';
+        titleEl.textContent = p.projectTitle || 'Untitled Project';
+        const subEl = document.createElement('div');
+        subEl.className = 'p-sub';
+        subEl.textContent = `${p.ratio || '9:16'} • ${p.songTitle || ''} • ${dt}`;
+        meta.appendChild(titleEl);
+        meta.appendChild(subEl);
+
+        const btns = document.createElement('div');
+        btns.className = 'project-btns';
+
+        const btnOpen = document.createElement('button');
+        btnOpen.className = 'primary';
+        btnOpen.textContent = 'Buka';
+        btnOpen.onclick = () => openSavedProject(p.id);
+
+        const btnZip = document.createElement('button');
+        btnZip.className = 'success';
+        btnZip.textContent = 'Simpan .ZIP';
+        btnZip.onclick = () => exportProjectByIdZip(p.id, btnZip);
+
+        const btnDel = document.createElement('button');
+        btnDel.className = 'danger';
+        btnDel.textContent = 'Hapus';
+        btnDel.onclick = () => deleteSavedProject(p.id);
+
+        btns.appendChild(btnOpen);
+        btns.appendChild(btnZip);
+        btns.appendChild(btnDel);
+
+        item.appendChild(thumb);
+        item.appendChild(meta);
+        item.appendChild(btns);
+        container.appendChild(item);
+      }
+    }
+
+    // === LISTENERS KONTROL STUDIO + HISTORY UNDO/REDO ===
+    function onTextChange() {
+      marqueeStartMs = performance.now();
+      clearTimeout(textHistoryDebounce);
+      textHistoryDebounce = setTimeout(() => { pushHistory(); }, 450);
+      scheduleSaveCurrentProject();
+    }
+    document.getElementById('songTitle').addEventListener('input', onTextChange);
+    document.getElementById('songArtist').addEventListener('input', onTextChange);
+    document.getElementById('badgeText').addEventListener('input', onTextChange);
+
+    function onTrimInputChange() {
+      updateTrimSummary();
+      clearTimeout(textHistoryDebounce);
+      textHistoryDebounce = setTimeout(() => { pushHistory(); }, 450);
+      scheduleSaveCurrentProject();
+    }
+    document.getElementById('trimStartInput').addEventListener('input', onTrimInputChange);
+    document.getElementById('trimEndInput').addEventListener('input', onTrimInputChange);
+
+    document.getElementById('glossySlider').addEventListener('input', (e) => {
+      glossyPercent = Number(e.target.value);
+      document.getElementById('glossyVal').textContent = glossyPercent + '%';
+    });
+    document.getElementById('glossySlider').addEventListener('change', () => {
+      pushHistory();
+      scheduleSaveCurrentProject();
+    });
+
+    document.getElementById('blurSlider').addEventListener('input', (e) => {
+      blurPx = Number(e.target.value);
+      document.getElementById('blurVal').textContent = blurPx + 'px';
+      bgCacheKey = '';
+    });
+    document.getElementById('blurSlider').addEventListener('change', () => {
+      pushHistory();
+      scheduleSaveCurrentProject();
+    });
+
+    document.getElementById('volSlider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      volumeLevel = v / 100;
+      audio.volume = volumeLevel;
+      document.getElementById('volVal').textContent = v + '%';
+    });
+    document.getElementById('volSlider').addEventListener('change', () => {
+      pushHistory();
+      scheduleSaveCurrentProject();
+    });
+
+    document.getElementById('bgMode').addEventListener('change', (e) => {
+      bgMode = e.target.value;
+      document.getElementById('customBgWrap').style.display = bgMode === 'custom' ? 'flex' : 'none';
+      bgCacheKey = '';
+      pushHistory();
+      scheduleSaveCurrentProject();
+    });
+
+    document.getElementById('audioInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      previewRangeActive = false;
+      currentAudioFile = file;
+      audio.src = URL.createObjectURL(file);
+      document.getElementById('songTitle').value = file.name.replace(/\.[^/.]+$/, "");
+      document.getElementById('trimStartInput').value = '00:00';
+      document.getElementById('trimEndInput').value = '';
+      marqueeStartMs = performance.now();
+      document.getElementById('btnPlay').textContent = '▶ Play';
+      pushHistory();
+      scheduleSaveCurrentProject();
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        if (!document.getElementById('trimEndInput').value.trim()) {
+          document.getElementById('trimEndInput').value = formatTimeInput(audio.duration);
+        }
+        updateTrimSummary();
+      }
+    });
+
+    document.getElementById('coverInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentCoverBlob = file;
+      loadImageFile(file, (img) => {
+        customCoverImg = img;
+        bgCacheKey = '';
+        pushHistory();
+        scheduleSaveCurrentProject();
+      });
+    });
+
+    function resetCustomCover() {
+      currentCoverBlob = null;
+      customCoverImg = null;
+      document.getElementById('coverInput').value = '';
+      bgCacheKey = '';
+      pushHistory();
+      scheduleSaveCurrentProject();
+    }
+
+    document.getElementById('bgInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentBgBlob = file;
+      loadImageFile(file, (img) => {
+        customBgImg = img;
+        bgCacheKey = '';
+        pushHistory();
+        scheduleSaveCurrentProject();
+      });
+    });
+
+    document.getElementById('seekBar').addEventListener('input', (e) => {
+      previewRangeActive = false;
+      if (audio.duration) audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
+    });
+    audio.addEventListener('ended', () => {
+      previewRangeActive = false;
+      document.getElementById('btnPlay').textContent = '▶ Play';
+    });
+
+    function loadImageFile(file, cb) {
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => cb(img);
+      img.src = URL.createObjectURL(file);
+    }
+
+    function setRatio(ratio) {
+      if (isRenderingMp4) return;
+      currentRatio = ratio;
+      document.getElementById('btnRatio916').classList.toggle('active', ratio === '9:16');
+      document.getElementById('btnRatio169').classList.toggle('active', ratio === '16:9');
+      canvas.width = ratio === '9:16' ? 1080 : 1920;
+      canvas.height = ratio === '9:16' ? 1920 : 1080;
+      bgCacheKey = '';
+      pushHistory();
+      scheduleSaveCurrentProject();
+    }
+
+    function initAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.65;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        sourceNode = audioCtx.createMediaElementSource(audio);
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function togglePlay() {
+      if (!audio.src) {
+        alert('Silakan upload file musik terlebih dahulu di menu Lagu.');
+        return;
+      }
+      initAudioGraph();
+      previewRangeActive = false;
+      if (audio.paused) {
+        if (audio.currentTime < 0.1) marqueeStartMs = performance.now();
+        audio.play();
+        document.getElementById('btnPlay').textContent = '⏸ Pause';
+      } else {
+        audio.pause();
+        document.getElementById('btnPlay').textContent = '▶ Play';
+      }
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const total = Math.floor(sec);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatEtaIndo(sec) {
+      if (!isFinite(sec) || sec < 0) return 'Menghitung...';
+      const s = Math.max(1, Math.round(sec));
+      if (s < 60) return `~${s} detik lagi`;
+      const m = Math.floor(s / 60);
+      const remS = s % 60;
+      return remS > 0 ? `~${m} menit ${remS} detik lagi` : `~${m} menit lagi`;
+    }
+
+    function roundRectPath(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function drawImageCover(c, img, x, y, w, h) {
+      const ir = img.width / img.height;
+      const cr = w / h;
+      let dw, dh, dx, dy;
+      if (ir > cr) {
+        dh = h; dw = h * ir; dx = x + (w - dw) / 2; dy = y;
+      } else {
+        dw = w; dh = w / ir; dx = x; dy = y + (h - dh) / 2;
+      }
+      c.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function drawMarqueeText(c, text, x, y, maxW, font, color, timeSec) {
+      c.save();
+      c.font = font;
+      c.fillStyle = color;
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.beginPath();
+      c.rect(x, y - 55, maxW, 80);
+      c.clip();
+
+      const textW = c.measureText(text).width;
+      if (textW <= maxW) {
+        c.fillText(text, x, y);
+      } else {
+        const pauseSec = 2.0;
+        const gap = 90;
+        const speed = 55;
+        const cycle = textW + gap;
+        const scrollDur = cycle / speed;
+        const totalPeriod = pauseSec + scrollDur;
+        const phaseTime = Math.max(0, timeSec) % totalPeriod;
+
+        let offset = 0;
+        if (phaseTime >= pauseSec) {
+          offset = (phaseTime - pauseSec) * speed;
+        }
+        c.fillText(text, x - offset, y);
+        if (offset > 0) {
+          c.fillText(text, x - offset + cycle, y);
+        }
+      }
+      c.restore();
+    }
+
+    function drawTextEllipsis(c, text, x, y, maxW, font, color) {
+      c.save();
+      c.font = font;
+      c.fillStyle = color;
+      c.textAlign = 'left';
+      let t = text;
+      if (c.measureText(t).width > maxW) {
+        while (t.length > 0 && c.measureText(t + '...').width > maxW) t = t.slice(0, -1);
+        t += '...';
+      }
+      c.fillText(t, x, y);
+      c.restore();
+    }
+
+    function getActiveCoverSource() {
+      if (customCoverImg && customCoverImg.complete && customCoverImg.naturalWidth > 0) {
+        return customCoverImg;
+      }
+      if (albumLoaded && albumImg.complete && albumImg.naturalWidth > 0) {
+        return albumImg;
+      }
+      return null;
+    }
+
+    function ensureBackgroundCache(baseW, baseH) {
+      const hasAlbum = albumLoaded && albumImg.complete && albumImg.naturalWidth > 0;
+      const customCovSrc = customCoverImg ? (customCoverImg.src || 'customCover') : 'none';
+      const customBgSrc = customBgImg ? (customBgImg.src || 'customBg') : 'none';
+      const key = `${baseW}x${baseH}|${bgMode}|${blurPx}|${hasAlbum}|${customCovSrc}|${customBgSrc}`;
+      if (bgCacheKey === key && bgCacheCanvas.width === baseW && bgCacheCanvas.height === baseH) {
+        return;
+      }
+
+      bgCacheCanvas.width = baseW;
+      bgCacheCanvas.height = baseH;
+      let bgSource = defaultBgCanvas;
+      if (bgMode === 'cover') bgSource = getActiveCoverSource() || defaultBgCanvas;
+      else if (bgMode === 'custom') bgSource = customBgImg || defaultBgCanvas;
+
+      bgCacheCtx.save();
+      bgCacheCtx.fillStyle = '#08090c';
+      bgCacheCtx.fillRect(0, 0, baseW, baseH);
+      if (blurPx > 0) {
+        bgCacheCtx.filter = `blur(${blurPx}px)`;
+        const pad = blurPx * 2.2;
+        drawImageCover(bgCacheCtx, bgSource, -pad, -pad, baseW + pad * 2, baseH + pad * 2);
+        bgCacheCtx.filter = 'none';
+      } else {
+        drawImageCover(bgCacheCtx, bgSource, 0, 0, baseW, baseH);
+      }
+      const vig = bgCacheCtx.createRadialGradient(baseW/2, baseH/2, baseW*0.1, baseW/2, baseH/2, Math.max(baseW, baseH)*0.75);
+      vig.addColorStop(0, 'rgba(0,0,0,0.20)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.62)');
+      bgCacheCtx.fillStyle = vig;
+      bgCacheCtx.fillRect(0, 0, baseW, baseH);
+      bgCacheCtx.restore();
+
+      bgCacheKey = key;
+    }
+
+    function renderScene(targetCtx, outW, outH, options = {}) {
+      const isPortrait = outH > outW;
+      const W = isPortrait ? 1080 : 1920;
+      const H = isPortrait ? 1920 : 1080;
+
+      const animSec = options.animTimeSec !== undefined ? options.animTimeSec : ((performance.now() - marqueeStartMs) / 1000);
+      const coverSource = getActiveCoverSource();
+
+      ensureBackgroundCache(W, H);
+
+      targetCtx.save();
+      if (outW !== W || outH !== H) {
+        targetCtx.scale(outW / W, outH / H);
+      }
+
+      targetCtx.drawImage(bgCacheCanvas, 0, 0);
+
+      const cardW = isPortrait ? 880 : 1720;
+      const cardH = isPortrait ? 1540 : 800;
+      const cardX = (W - cardW) / 2;
+      const cardY = (H - cardH) / 2;
+      const cardR = isPortrait ? 72 : 64;
+
+      const gFactor = glossyPercent / 100;
+      const darkGlassAlpha = 0.56 * (1 - gFactor);
+      const sheenAlpha = 0.14 * (1 - gFactor * 0.8);
+
+      targetCtx.save();
+      targetCtx.shadowColor = `rgba(0,0,0,${0.55 - 0.25 * gFactor})`;
+      targetCtx.shadowBlur = 70;
+      targetCtx.shadowOffsetY = 25;
+      roundRectPath(targetCtx, cardX, cardY, cardW, cardH, cardR);
+      targetCtx.fillStyle = `rgba(28, 30, 38, ${darkGlassAlpha > 0.004 ? darkGlassAlpha : 0.001})`;
+      targetCtx.fill();
+      targetCtx.restore();
+
+      targetCtx.save();
+      roundRectPath(targetCtx, cardX, cardY, cardW, cardH, cardR);
+      targetCtx.clip();
+      if (darkGlassAlpha > 0.004) {
+        const glassTint = targetCtx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+        glassTint.addColorStop(0, `rgba(65, 68, 82, ${darkGlassAlpha * 0.95})`);
+        glassTint.addColorStop(1, `rgba(22, 24, 30, ${darkGlassAlpha})`);
+        targetCtx.fillStyle = glassTint;
+        targetCtx.fillRect(cardX, cardY, cardW, cardH);
+      }
+      if (sheenAlpha > 0.005) {
+        const glossGrad = targetCtx.createLinearGradient(cardX, cardY, cardX + cardW * 0.6, cardY + cardH * 0.5);
+        glossGrad.addColorStop(0, `rgba(255,255,255,${sheenAlpha})`);
+        glossGrad.addColorStop(0.5, `rgba(255,255,255,${sheenAlpha * 0.15})`);
+        glossGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        targetCtx.fillStyle = glossGrad;
+        targetCtx.fillRect(cardX, cardY, cardW, cardH);
+      }
+      targetCtx.restore();
+
+      targetCtx.save();
+      roundRectPath(targetCtx, cardX, cardY, cardW, cardH, cardR);
+      const borderGrad = targetCtx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+      borderGrad.addColorStop(0, `rgba(255,255,255,${0.38 + 0.18 * gFactor})`);
+      borderGrad.addColorStop(0.5, 'rgba(255,255,255,0.12)');
+      borderGrad.addColorStop(1, `rgba(255,255,255,${0.25 + 0.12 * gFactor})`);
+      targetCtx.strokeStyle = borderGrad;
+      targetCtx.lineWidth = 2.5;
+      targetCtx.stroke();
+      targetCtx.restore();
+
+      // 3. Konten Player + Sinkronisasi Menitan (kiri & kanan berganti bersamaan)
+      const title = document.getElementById('songTitle').value || 'Untitled Track';
+      const artist = document.getElementById('songArtist').value || 'Unknown Artist';
+      const badge = document.getElementById('badgeText').value || '';
+
+      const rawCur = options.customCurTime !== undefined ? options.customCurTime : (audio.currentTime || 0);
+      const rawDur = options.customDurTime !== undefined ? options.customDurTime : ((isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 180);
+
+      const totalWholeSec = Math.max(0, Math.floor(rawDur));
+      const curWholeSec = Math.min(totalWholeSec, Math.max(0, Math.floor(rawCur)));
+      const remWholeSec = Math.max(0, totalWholeSec - curWholeSec);
+      const progress = Math.min(1, Math.max(0, rawCur / (rawDur || 1)));
+      const showPauseIcon = options.forcePlayingIcon ? true : !audio.paused;
+
+      const barLevels = options.customBarLevels || updateSmoothLiveBars(animSec);
+
+      function drawCoverBox(x, y, size, radius) {
+        targetCtx.save();
+        roundRectPath(targetCtx, x, y, size, size, radius);
+        targetCtx.clip();
+        if (coverSource) {
+          drawImageCover(targetCtx, coverSource, x, y, size, size);
+        } else {
+          targetCtx.fillStyle = '#0c0d11';
+          targetCtx.fillRect(x, y, size, size);
+          targetCtx.fillStyle = 'rgba(255,255,255,0.45)';
+          targetCtx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText('album.jpg tidak ditemukan', x + size / 2, y + size / 2);
+        }
+        targetCtx.restore();
+      }
+
+      if (isPortrait) {
+        // === 9:16 (1080x1920) — Menitan lebih besar (32px) & berjalan bersamaan ===
+        const padX = 60;
+        const artSize = cardW - padX * 2;
+        const artX = cardX + padX;
+        const artY = cardY + 60;
+
+        drawCoverBox(artX, artY, artSize, 44);
+
+        const titleY = artY + artSize + 92;
+        const vizW = 80;
+        const titleMaxW = artSize - vizW - 24;
+
+        drawMarqueeText(targetCtx, title, artX, titleY, titleMaxW, '700 42px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', '#ffffff', animSec);
+        drawTextEllipsis(targetCtx, artist, artX, titleY + 52, titleMaxW, '500 31px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', 'rgba(255,255,255,0.70)');
+        drawIosSpectrum(targetCtx, artX + artSize - vizW, titleY - 10, 6, 8, 6, 48, barLevels);
+
+        const progY = titleY + 158;
+        drawTimestamps(targetCtx, artX, progY - 22, artSize, curWholeSec, remWholeSec, 32);
+        drawIosProgressBar(targetCtx, artX, progY, artSize, progress, 13);
+
+        const ctrlY = progY + 120;
+        drawIosPlaybackControls(targetCtx, cardX + cardW / 2, ctrlY, 1.24, showPauseIcon);
+
+        const volY = ctrlY + 120;
+        drawIosVolumeSlider(targetCtx, artX, volY, artSize, volumeLevel, 1.08);
+
+        if (badge.trim()) {
+          const pillY = cardY + cardH - 96;
+          drawBottomPill(targetCtx, cardX + cardW / 2, pillY, badge, 1.32);
+        }
+      } else {
+        // === 16:9 (1920x1080) ===
+        const pad = 60;
+        const artSize = cardH - pad * 2;
+        const artX = cardX + pad;
+        const artY = cardY + pad;
+
+        drawCoverBox(artX, artY, artSize, 44);
+
+        const rightX = artX + artSize + 64;
+        const rightW = cardX + cardW - rightX - pad;
+        const vizW = 94;
+
+        const titleY = artY + 46;
+        drawMarqueeText(targetCtx, title, rightX, titleY, rightW - vizW - 26, '700 54px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', '#ffffff', animSec);
+        drawTextEllipsis(targetCtx, artist, rightX, titleY + 62, rightW - vizW - 26, '500 38px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', 'rgba(255,255,255,0.72)');
+        drawIosSpectrum(targetCtx, rightX + rightW - vizW, titleY - 2, 6, 9, 7, 56, barLevels);
+
+        const progY = cardY + 280;
+        drawIosProgressBar(targetCtx, rightX, progY, rightW, progress, 15);
+        drawTimestamps(targetCtx, rightX, progY + 52, rightW, curWholeSec, remWholeSec, 32);
+
+        const ctrlY = cardY + 452;
+        drawIosPlaybackControls(targetCtx, rightX + rightW / 2, ctrlY, 1.45, showPauseIcon);
+
+        const volY = cardY + 586;
+        drawIosVolumeSlider(targetCtx, rightX, volY, rightW, volumeLevel, 1.15);
+
+        if (badge.trim()) {
+          const pillY = cardY + 710;
+          drawBottomPill(targetCtx, rightX + rightW / 2, pillY, badge, 1.32);
+        }
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawIosSpectrum(c, x, centerY, count, barW, gap, maxH, barLevels) {
+      c.save();
+      c.fillStyle = 'rgba(255,255,255,0.92)';
+      for (let i = 0; i < count; i++) {
+        const norm = Math.max(0.16, Math.min(1, barLevels[i] || 0.2));
+        const h = Math.max(8, norm * maxH);
+        roundRectPath(c, x + i * (barW + gap), centerY - h / 2, barW, h, barW / 2);
+        c.fill();
+      }
+      c.restore();
+    }
+
+    function drawTimestamps(c, x, y, w, curWholeSec, remWholeSec, fontSize = 32) {
+      c.save();
+      c.fillStyle = 'rgba(255,255,255,0.76)';
+      c.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      c.textAlign = 'left';
+      c.fillText(formatTime(curWholeSec), x, y);
+      c.textAlign = 'right';
+      c.fillText('-' + formatTime(remWholeSec), x + w, y);
+      c.restore();
+    }
+
+    function drawIosProgressBar(c, x, y, w, progress, h = 12) {
+      c.save();
+      roundRectPath(c, x, y, w, h, h / 2);
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.fill();
+      const fillW = Math.max(h, w * progress);
+      roundRectPath(c, x, y, fillW, h, h / 2);
+      c.fillStyle = 'rgba(255,255,255,0.95)';
+      c.fill();
+      c.restore();
+    }
+
+    function drawIosPlaybackControls(c, cx, cy, scale, showPauseIcon) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(scale, scale);
+      c.fillStyle = '#ffffff';
+      c.lineJoin = 'round';
+      drawDoubleTriangle(c, -158, 0, -1);
+      drawDoubleTriangle(c, 158, 0, 1);
+
+      if (showPauseIcon) {
+        roundRectPath(c, -19, -24, 13, 48, 4); c.fill();
+        roundRectPath(c, 6, -24, 13, 48, 4); c.fill();
+      } else {
+        c.beginPath();
+        c.moveTo(-16, -25); c.lineTo(24, 0); c.lineTo(-16, 25); c.closePath();
+        c.fill();
+      }
+      c.restore();
+    }
+
+    function drawDoubleTriangle(c, x, y, dir) {
+      c.save();
+      c.translate(x, y);
+      c.scale(dir, 1);
+      c.beginPath(); c.moveTo(-34, -18); c.lineTo(-4, 0); c.lineTo(-34, 18); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-4, -18); c.lineTo(26, 0); c.lineTo(-4, 18); c.closePath(); c.fill();
+      c.restore();
+    }
+
+    function drawIosVolumeSlider(c, x, y, w, vol, iconScale = 1.0) {
+      c.save();
+      c.save();
+      c.translate(x + 14 * iconScale, y);
+      c.scale(iconScale, iconScale);
+      drawSpeakerIcon(c, 0, 0, false);
+      c.restore();
+
+      c.save();
+      c.translate(x + w - 20 * iconScale, y);
+      c.scale(iconScale, iconScale);
+      drawSpeakerIcon(c, 0, 0, true);
+      c.restore();
+
+      const barX = x + 48 * iconScale;
+      const barW = w - 98 * iconScale;
+      const barH = Math.round(10 * iconScale);
+      roundRectPath(c, barX, y - barH / 2, barW, barH, barH / 2);
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.fill();
+      const fillW = Math.max(barH, barW * vol);
+      roundRectPath(c, barX, y - barH / 2, fillW, barH, barH / 2);
+      c.fillStyle = 'rgba(255,255,255,0.88)';
+      c.fill();
+      c.beginPath();
+      c.arc(barX + barW * vol, y, Math.round(13 * iconScale), 0, Math.PI * 2);
+      c.fillStyle = '#ffffff';
+      c.shadowColor = 'rgba(0,0,0,0.35)';
+      c.shadowBlur = 8;
+      c.fill();
+      c.restore();
+    }
+
+    function drawSpeakerIcon(c, cx, cy, high) {
+      c.save();
+      c.translate(cx, cy);
+      c.fillStyle = 'rgba(255,255,255,0.65)';
+      c.strokeStyle = 'rgba(255,255,255,0.65)';
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-10, -5); c.lineTo(-4, -5); c.lineTo(3, -11);
+      c.lineTo(3, 11); c.lineTo(-4, 5); c.lineTo(-10, 5);
+      c.closePath();
+      c.fill();
+      if (high) {
+        c.beginPath(); c.arc(6, 0, 5, -0.75, 0.75); c.stroke();
+        c.beginPath(); c.arc(6, 0, 10, -0.8, 0.8); c.stroke();
+        c.beginPath(); c.arc(6, 0, 15, -0.85, 0.85); c.stroke();
+      }
+      c.restore();
+    }
+
+    function drawBottomPill(c, cx, cy, text, scale = 1.0) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(scale, scale);
+      c.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const textW = c.measureText(text).width;
+      const padLeft = 22;
+      const iconW = 28;
+      const gap = 10;
+      const padRight = 22;
+      const pillW = Math.max(96, padLeft + iconW + gap + textW + padRight);
+      const pillH = 54;
+      const px = -pillW / 2;
+      const py = -pillH / 2;
+
+      roundRectPath(c, px, py, pillW, pillH, pillH / 2);
+      c.fillStyle = 'rgba(255,255,255,0.16)';
+      c.fill();
+
+      c.save();
+      c.translate(px + padLeft + 9, 0);
+      c.scale(0.85, 0.85);
+      drawSpeakerIcon(c, 0, 0, true);
+      c.restore();
+
+      c.fillStyle = 'rgba(255,255,255,0.95)';
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillText(text, px + padLeft + iconW + gap, 1);
+      c.restore();
+    }
+
+    function loop() {
+      if (document.getElementById('studioScreen').style.display === 'flex' && !isRenderingMp4) {
+        if (previewRangeActive && !audio.paused && isFinite(audio.duration)) {
+          const { endSec } = getEffectiveTrimRange(audio.duration);
+          if (audio.currentTime >= endSec) {
+            audio.pause();
+            previewRangeActive = false;
+            document.getElementById('btnPlay').textContent = '▶ Play';
+          }
+        }
+
+        renderScene(ctx, canvas.width, canvas.height);
+
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          const dWhole = Math.floor(audio.duration);
+          const cWhole = Math.min(dWhole, Math.floor(audio.currentTime));
+          document.getElementById('seekBar').value = (audio.currentTime / audio.duration) * 100;
+          document.getElementById('timeDisplay').textContent = `${formatTime(cWhole)} / ${formatTime(dWhole)}`;
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // === POP-UP SETUP RENDER (RESOLUSI & FPS 25 - 60) ===
+    document.getElementById('renderFpsSlider').addEventListener('input', (e) => {
+      document.getElementById('renderFpsVal').textContent = e.target.value + ' FPS';
+    });
+
+    function setRenderFpsPreset(fps) {
+      document.getElementById('renderFpsSlider').value = fps;
+      document.getElementById('renderFpsVal').textContent = fps + ' FPS';
+    }
+
+    function openRenderSetupModal() {
+      if (!currentAudioFile) {
+        alert('Silakan upload file musik terlebih dahulu di menu Lagu.');
+        switchTab('lagu', document.getElementById('tabBtn-lagu'));
+        return;
+      }
+      const sel = document.getElementById('renderResSelect');
+      document.getElementById('setupRatioLabel').textContent = currentRatio;
+
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        const { startSec, endSec, clipDur } = getEffectiveTrimRange(audio.duration);
+        document.getElementById('setupTrimNotice').textContent =
+          `Rentang lagu: ${formatTime(startSec)} → ${formatTime(endSec)} (Durasi video ${formatTime(clipDur)}, menitan kartu tetap ikut lagu asli ${formatTime(audio.duration)})`;
+      } else {
+        document.getElementById('setupTrimNotice').textContent = 'Siap merender sesuai rentang lagu.';
+      }
+
+      sel.innerHTML = '';
+      const presets = currentRatio === '9:16'
+        ? [
+            { label: '540 × 960 (Ringan & Cepat)', w: 540, h: 960, bitrate: 2_800_000 },
+            { label: '720 × 1280 (HD)', w: 720, h: 1280, bitrate: 4_500_000 },
+            { label: '1080 × 1920 (Full HD)', w: 1080, h: 1920, bitrate: 7_000_000 }
+          ]
+        : [
+            { label: '960 × 540 (Ringan & Cepat)', w: 960, h: 540, bitrate: 2_800_000 },
+            { label: '1280 × 720 (HD)', w: 1280, h: 720, bitrate: 4_500_000 },
+            { label: '1920 × 1080 (Full HD)', w: 1920, h: 1080, bitrate: 7_000_000 }
+          ];
+
+      presets.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = `${p.w}x${p.h}x${p.bitrate}`;
+        opt.textContent = p.label;
+        if (idx === 2) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      document.getElementById('renderSetupModal').classList.add('open');
+    }
+
+    function closeRenderSetupModal() {
+      document.getElementById('renderSetupModal').classList.remove('open');
+    }
+
+    function confirmStartRender() {
+      const [wStr, hStr, brStr] = document.getElementById('renderResSelect').value.split('x');
+      const exportW = Number(wStr);
+      const exportH = Number(hStr);
+      const baseBitrate = Number(brStr);
+      const exportFps = Math.max(25, Math.min(60, Number(document.getElementById('renderFpsSlider').value) || 30));
+      const finalBitrate = exportFps >= 48 ? Math.round(baseBitrate * 1.25) : baseBitrate;
+
+      closeRenderSetupModal();
+      renderTrueMp4(exportW, exportH, exportFps, finalBitrate);
+    }
+
+    // === POP-UP & TRUE MP4 RENDERER (MENDUKUNG POTONG MULAI-AKHIR DENGAN MENITAN ASLI LAGU) ===
+    function setModalUI(percent, status, etaText) {
+      const clamped = Math.max(0, Math.min(100, percent));
+      document.getElementById('modalPercent').textContent = Math.round(clamped) + '%';
+      document.getElementById('modalBarFill').style.width = clamped + '%';
+      document.getElementById('modalStatus').textContent = status;
+      document.getElementById('modalEta').textContent = 'Perkiraan selesai: ' + etaText;
+    }
+
+    function cancelRender() {
+      if (isRenderingMp4) {
+        cancelRenderFlag = true;
+        document.getElementById('modalStatus').textContent = 'Membatalkan proses render...';
+        document.getElementById('btnCancelRender').disabled = true;
+      }
+    }
+
+    async function getSupportedH264Codec(W, H, fps, bitrate) {
+      const candidates = ['avc1.4d0032', 'avc1.640032', 'avc1.4d002a', 'avc1.42E02A', 'avc1.64002A', 'avc1.4d0028', 'avc1.420028', 'avc1.42001f'];
+      for (const codec of candidates) {
+        try {
+          const res = await VideoEncoder.isConfigSupported({
+            codec, width: W, height: H, bitrate, framerate: fps, avc: { format: 'avc' }
+          });
+          if (res.supported) return codec;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function renderTrueMp4(W = canvas.width, H = canvas.height, fps = 30, bitrate = 6_000_000) {
+      if (!currentAudioFile) {
+        alert('Silakan upload file musik terlebih dahulu.');
+        return;
+      }
+      if (!window.Mp4Muxer) {
+        alert('Library mp4-muxer gagal dimuat. Pastikan ada koneksi internet saat membuka halaman ini.');
+        return;
+      }
+      if (typeof VideoEncoder === 'undefined' || typeof AudioEncoder === 'undefined') {
+        alert('Browser ini belum mendukung WebCodecs (H.264 + AAC). Gunakan Google Chrome atau Microsoft Edge versi terbaru.');
+        return;
+      }
+
+      previewRangeActive = false;
+      if (!audio.paused) {
+        audio.pause();
+        document.getElementById('btnPlay').textContent = '▶ Play';
+      }
+
+      const videoCodec = await getSupportedH264Codec(W, H, fps, bitrate);
+      if (!videoCodec) {
+        alert('Perangkat/browser ini tidak mendukung H.264 VideoEncoder untuk resolusi/FPS tersebut.');
+        return;
+      }
+
+      const targetSR = 48000;
+      const aacSupport = await AudioEncoder.isConfigSupported({
+        codec: 'mp4a.40.2', numberOfChannels: 2, sampleRate: targetSR, bitrate: 192_000
+      });
+      if (!aacSupport.supported) {
+        alert('Browser ini tidak mendukung encoding audio AAC (mp4a.40.2) untuk MP4.');
+        return;
+      }
+
+      isRenderingMp4 = true;
+      cancelRenderFlag = false;
+      const modal = document.getElementById('renderModal');
+      const btnCancel = document.getElementById('btnCancelRender');
+      btnCancel.disabled = false;
+      document.getElementById('modalDot').style.background = '#ffffff';
+      document.getElementById('btnRenderTop').disabled = true;
+      document.getElementById('btnSaveProjectZip').disabled = true;
+      document.getElementById('btnZip').disabled = true;
+      modal.classList.add('open');
+      setModalUI(2, `Menyiapkan ${W}×${H} @ ${fps} FPS...`, 'Menghitung...');
+
+      let videoEncoder = null;
+      let audioEncoder = null;
+
+      try {
+        const rawBuf = await currentAudioFile.arrayBuffer();
+        const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await tempCtx.decodeAudioData(rawBuf);
+        await tempCtx.close();
+
+        const totalSamples = Math.ceil(decoded.duration * targetSR);
+        const offlineCtx = new OfflineAudioContext(2, totalSamples, targetSR);
+        const src = offlineCtx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(offlineCtx.destination);
+        src.start(0);
+        const resampled = await offlineCtx.startRendering();
+        const fullDuration = resampled.duration;
+
+        // Ambil rentang mulai & akhir lagu
+        const { startSec, endSec } = getEffectiveTrimRange(fullDuration);
+        const startSample = Math.floor(startSec * targetSR);
+        const endSample = Math.min(resampled.length, Math.ceil(endSec * targetSR));
+        const trimSampleLen = Math.max(1, endSample - startSample);
+        const trimDuration = trimSampleLen / targetSR;
+
+        if (cancelRenderFlag) throw new Error('CANCELLED');
+
+        const muxer = new Mp4Muxer.Muxer({
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: 'avc', width: W, height: H, frameRate: fps },
+          audio: { codec: 'aac', numberOfChannels: 2, sampleRate: targetSR },
+          fastStart: 'in-memory',
+          firstTimestampBehavior: 'offset'
+        });
+
+        let encoderError = null;
+        videoEncoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (e) => { encoderError = e; }
+        });
+        videoEncoder.configure({
+          codec: videoCodec, width: W, height: H, bitrate, framerate: fps, avc: { format: 'avc' }
+        });
+
+        audioEncoder = new AudioEncoder({
+          output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+          error: (e) => { encoderError = e; }
+        });
+        audioEncoder.configure({
+          codec: 'mp4a.40.2', numberOfChannels: 2, sampleRate: targetSR, bitrate: 192_000
+        });
+
+        setModalUI(8, `Mengencode audio AAC (${formatTime(startSec)} → ${formatTime(endSec)})...`, 'Menghitung...');
+        const chL = resampled.getChannelData(0);
+        const chR = resampled.numberOfChannels > 1 ? resampled.getChannelData(1) : chL;
+        const chunkFrames = 4096;
+
+        for (let offset = 0; offset < trimSampleLen; offset += chunkFrames) {
+          if (cancelRenderFlag) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          const count = Math.min(chunkFrames, trimSampleLen - offset);
+          const planar = new Float32Array(count * 2);
+          planar.set(chL.subarray(startSample + offset, startSample + offset + count), 0);
+          planar.set(chR.subarray(startSample + offset, startSample + offset + count), count);
+
+          const audioData = new AudioData({
+            format: 'f32-planar',
+            sampleRate: targetSR,
+            numberOfFrames: count,
+            numberOfChannels: 2,
+            timestamp: Math.round((offset / targetSR) * 1_000_000),
+            data: planar
+          });
+          audioEncoder.encode(audioData);
+          audioData.close();
+
+          if (audioEncoder.encodeQueueSize > 16) await new Promise(r => setTimeout(r, 4));
+        }
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = W; offCanvas.height = H;
+        const offCtx = offCanvas.getContext('2d');
+        const totalFrames = Math.ceil(trimDuration * fps);
+        const smoothRenderBars = new Float32Array([0.2, 0.2, 0.2, 0.2, 0.2, 0.2]);
+
+        const fpsScale = 30 / fps;
+        const attackAlpha = Math.min(0.85, 0.55 * fpsScale);
+        const releaseAlpha = Math.min(0.65, 0.20 * fpsScale);
+
+        const encodeStartMs = performance.now();
+        let smoothedEta = null;
+
+        for (let i = 0; i < totalFrames; i++) {
+          if (cancelRenderFlag) throw new Error('CANCELLED');
+          if (encoderError) throw encoderError;
+
+          const tVideo = i / fps;              // Waktu video MP4 (0 .. durasi potong)
+          const tSong = startSec + tVideo;     // Waktu asli di lagu (misal 00:10 .. 00:40)
+          const sampleCenter = Math.min(chL.length - 1, Math.floor(tSong * targetSR));
+
+          const targetBands = compute6BandsFromPCM(chL, chR, sampleCenter);
+          for (let b = 0; b < 6; b++) {
+            if (targetBands[b] > smoothRenderBars[b]) {
+              smoothRenderBars[b] += (targetBands[b] - smoothRenderBars[b]) * attackAlpha;
+            } else {
+              smoothRenderBars[b] += (targetBands[b] - smoothRenderBars[b]) * releaseAlpha;
+            }
+          }
+
+          renderScene(offCtx, W, H, {
+            animTimeSec: tVideo,
+            customCurTime: tSong,
+            customDurTime: fullDuration,
+            customBarLevels: smoothRenderBars,
+            forcePlayingIcon: true
+          });
+
+          if (i % 8 === 0) {
+            if (i % 16 === 0) ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+
+            const pct = 12 + (i / totalFrames) * 84;
+            const elapsedSec = (performance.now() - encodeStartMs) / 1000;
+            let etaLabel = 'Menghitung...';
+            if (i >= 18 && elapsedSec > 0.4) {
+              const rate = i / elapsedSec;
+              const rawEta = (totalFrames - i) / rate;
+              smoothedEta = smoothedEta === null ? rawEta : (smoothedEta * 0.8 + rawEta * 0.2);
+              etaLabel = formatEtaIndo(smoothedEta);
+            }
+            setModalUI(pct, `${W}×${H} ${fps}fps • Frame ${i} / ${totalFrames}`, etaLabel);
+            await new Promise(r => setTimeout(r, 0));
+          }
+
+          const frame = new VideoFrame(offCanvas, {
+            timestamp: Math.round(tVideo * 1_000_000),
+            duration: Math.round(1_000_000 / fps)
+          });
+          videoEncoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+          frame.close();
+
+          while (videoEncoder.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+        }
+
+        if (cancelRenderFlag) throw new Error('CANCELLED');
+
+        setModalUI(97, 'Menyelesaikan & mengemas file .MP4...', 'Hampir selesai...');
+        await videoEncoder.flush();
+        await audioEncoder.flush();
+        videoEncoder.close();
+        audioEncoder.close();
+        muxer.finalize();
+
+        const mp4Blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+        const url = URL.createObjectURL(mp4Blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (currentProjectTitle || 'iOS-Music').replace(/[^a-zA-Z0-9_\-\s]/g, '').trim().replace(/\s+/g, '-');
+        a.download = `${safeName}-${W}x${H}-${fps}fps.mp4`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        document.getElementById('modalDot').style.background = '#10b981';
+        setModalUI(100, 'Video .MP4 berhasil disimpan!', 'Selesai!');
+        await new Promise(r => setTimeout(r, 1400));
+
+      } catch (err) {
+        try { if (videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); } catch (_) {}
+        try { if (audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); } catch (_) {}
+
+        if (err.message !== 'CANCELLED') {
+          console.error(err);
+          if (err.name === 'SecurityError' || String(err).includes('tainted')) {
+            alert('Browser memblokir render karena index.html dibuka lewat file:// bersama album.jpg. Upload cover foto sendiri atau jalankan melalui local server (http://localhost).');
+          } else {
+            alert('Gagal merender MP4: ' + err.message);
+          }
+        }
+      } finally {
+        isRenderingMp4 = false;
+        modal.classList.remove('open');
+        document.getElementById('btnRenderTop').disabled = false;
+        document.getElementById('btnSaveProjectZip').disabled = false;
+        document.getElementById('btnZip').disabled = false;
+      }
+    }
+
+    // === SIMPAN & IMPOR PROJECT SEBAGAI .ZIP (KHUSUS PROJECT SAJA) ===
+    async function exportCurrentProjectZip() {
+      const btnA = document.getElementById('btnZip');
+      const btnB = document.getElementById('btnSaveProjectZip');
+      btnA.disabled = true;
+      btnB.disabled = true;
+      btnB.textContent = '...';
+      try {
+        const prj = collectCurrentProjectState();
+        await dbSaveProject(prj);
+        await buildAndDownloadProjectZip(prj);
+      } finally {
+        btnA.disabled = false;
+        btnB.disabled = false;
+        btnB.textContent = '💾 .ZIP';
+      }
+    }
+
+    async function exportProjectByIdZip(id, btnEl) {
+      const prj = await dbGetProject(id);
+      if (!prj) return;
+      const prevText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = 'Menyimpan...';
+      try {
+        await buildAndDownloadProjectZip(prj);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = prevText;
+      }
+    }
+
+    async function buildAndDownloadProjectZip(prj) {
+      const enc = new TextEncoder();
+      const metaJson = {
+        app: 'iOS Music Glass Studio',
+        version: 1,
+        id: prj.id,
+        projectTitle: prj.projectTitle,
+        ratio: prj.ratio,
+        songTitle: prj.songTitle,
+        songArtist: prj.songArtist,
+        badgeText: prj.badgeText,
+        trimStartStr: prj.trimStartStr ?? '00:00',
+        trimEndStr: prj.trimEndStr ?? '',
+        glossyPercent: prj.glossyPercent,
+        blurPx: prj.blurPx,
+        bgMode: prj.bgMode,
+        volumeLevel: prj.volumeLevel,
+        audioName: prj.audioName || null,
+        updatedAt: prj.updatedAt
+      };
+
+      const files = [
+        { name: 'project.json', data: enc.encode(JSON.stringify(metaJson, null, 2)) }
+      ];
+
+      if (prj.audioBlob) {
+        const audioName = (prj.audioName || 'audio.mp3').replace(/[\/\\]/g, '_');
+        files.push({ name: 'media/' + audioName, data: new Uint8Array(await prj.audioBlob.arrayBuffer()) });
+      }
+      if (prj.coverBlob) {
+        files.push({ name: 'media/custom-cover.jpg', data: new Uint8Array(await prj.coverBlob.arrayBuffer()) });
+      }
+      if (prj.bgBlob) {
+        files.push({ name: 'media/custom-bg.jpg', data: new Uint8Array(await prj.bgBlob.arrayBuffer()) });
+      }
+
+      const zipBlob = buildZipBlob(files);
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = (prj.projectTitle || 'project').replace(/[^a-zA-Z0-9_\-\s]/g, '').trim().replace(/\s+/g, '-');
+      a.download = `${safeName}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('importZipInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const entries = await parseZipFile(buf);
+        const jsonEntry = entries.find(x => x.name === 'project.json');
+        if (!jsonEntry) {
+          alert('File .ZIP ini bukan file project iOS Music Glass Studio (tidak ada project.json).');
+          return;
+        }
+        const meta = JSON.parse(new TextDecoder().decode(jsonEntry.data));
+        const audioEntry = entries.find(x => x.name.startsWith('media/') && x.name !== 'media/custom-bg.jpg' && x.name !== 'media/custom-cover.jpg');
+        const coverEntry = entries.find(x => x.name === 'media/custom-cover.jpg');
+        const bgEntry = entries.find(x => x.name === 'media/custom-bg.jpg');
+
+        const importedProject = {
+          id: meta.id || ('prj_' + Date.now().toString(36)),
+          projectTitle: meta.projectTitle || file.name.replace(/\.zip$/i, ''),
+          ratio: meta.ratio || '9:16',
+          songTitle: meta.songTitle ?? 'BABYELZING PLAYER MUSIC',
+          songArtist: meta.songArtist ?? 'BABYELZING',
+          badgeText: meta.badgeText ?? 'iPhone',
+          trimStartStr: meta.trimStartStr ?? '00:00',
+          trimEndStr: meta.trimEndStr ?? '',
+          glossyPercent: meta.glossyPercent ?? 50,
+          blurPx: meta.blurPx ?? 35,
+          bgMode: meta.bgMode || 'dark',
+          volumeLevel: meta.volumeLevel ?? 0.8,
+          audioBlob: audioEntry ? new Blob([audioEntry.data]) : null,
+          audioName: meta.audioName || (audioEntry ? audioEntry.name.replace('media/', '') : null),
+          coverBlob: coverEntry ? new Blob([coverEntry.data], { type: 'image/jpeg' }) : null,
+          bgBlob: bgEntry ? new Blob([bgEntry.data], { type: 'image/jpeg' }) : null,
+          thumbDataUrl: null,
+          updatedAt: Date.now()
+        };
+
+        await dbSaveProject(importedProject);
+        await enterStudioWithProject(importedProject);
+      } catch (err) {
+        console.error(err);
+        alert('Gagal membuka file .ZIP: ' + err.message);
+      }
+    });
+
+    async function parseZipFile(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      const dec = new TextDecoder();
+
+      let eocdPos = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (bytes[i] === 0x50 && bytes[i+1] === 0x4b && bytes[i+2] === 0x05 && bytes[i+3] === 0x06) {
+          eocdPos = i;
+          break;
+        }
+      }
+      if (eocdPos < 0) throw new Error('Struktur .ZIP tidak valid.');
+
+      const totalEntries = view.getUint16(eocdPos + 10, true);
+      const cdOffset = view.getUint32(eocdPos + 16, true);
+      let pos = cdOffset;
+      const result = [];
+
+      for (let idx = 0; idx < totalEntries; idx++) {
+        if (view.getUint32(pos, true) !== 0x02014b50) break;
+        const method = view.getUint16(pos + 10, true);
+        const compSize = view.getUint32(pos + 20, true);
+        const nameLen = view.getUint16(pos + 28, true);
+        const extraLen = view.getUint16(pos + 30, true);
+        const commentLen = view.getUint16(pos + 32, true);
+        const localOffset = view.getUint32(pos + 42, true);
+
+        const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+        const lNameLen = view.getUint16(localOffset + 26, true);
+        const lExtraLen = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+        const rawSlice = bytes.slice(dataStart, dataStart + compSize);
+
+        let fileData = rawSlice;
+        if (method === 8 && typeof DecompressionStream !== 'undefined') {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(rawSlice);
+          writer.close();
+          fileData = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        } else if (method !== 0 && method !== 8) {
+          throw new Error('Metode kompresi ZIP tidak didukung.');
+        }
+
+        result.push({ name, data: fileData });
+        pos += 46 + nameLen + extraLen + commentLen;
+      }
+      return result;
+    }
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      for (const file of files) {
+        const nameBytes = enc.encode(file.name);
+        const data = file.data;
+        const crc = crc32(data);
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh), data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(ch));
+        offset += 30 + nameBytes.length + data.length;
+      }
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+    }
+
+    renderProjectList();
+  </script>
+</body>
+</html>
